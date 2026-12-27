@@ -403,6 +403,18 @@ tbody tr:last-child td {
   margin-top: 2px;
 }
 
+.session-relations {
+  color: var(--muted);
+  display: block;
+  font-size: 11px;
+  margin-top: 2px;
+}
+
+.session-relations a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
 .badge {
   border-radius: 999px;
   display: inline-block;

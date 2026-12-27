@@ -241,6 +241,17 @@ function renderPrs(session) {
     .join('')}</div>`;
 }
 
+function relationshipLine(session) {
+  const parts = [];
+  if (session.parent_session_id) {
+    const parentUrl = `https://app.devin.ai/sessions/${session.parent_session_id}`;
+    parts.push(`<a href="${escapeHtml(parentUrl)}" target="_blank" rel="noreferrer">parent ${escapeHtml(compactId(session.parent_session_id))}</a>`);
+  }
+  const childCount = session.child_session_ids?.length || 0;
+  if (childCount) parts.push(`${childCount} child session${childCount === 1 ? '' : 's'}`);
+  return parts.length ? `<span class="session-relations">${parts.join(' · ')}</span>` : '';
+}
+
 function renderRows(sessions) {
   if (!sessions.length) {
     elements.rows.innerHTML = '<tr><td colspan="11" class="empty-state">No sessions match these filters.</td></tr>';
@@ -250,14 +261,16 @@ function renderRows(sessions) {
     .map((session) => {
       const tags = (session.tags || []).map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('');
       const detail = session.status_detail ? `<span class="muted">${escapeHtml(session.status_detail)}</span>` : '';
+      const relationships = relationshipLine(session);
+      const distinctSubcategory = session.subcategory && session.subcategory.toLowerCase() !== String(session.category || '').toLowerCase();
       return `
         <tr>
-          <td><span class="session-title"><a href="${escapeHtml(session.url)}" target="_blank" rel="noreferrer">${escapeHtml(session.title)}</a></span><span class="session-id">${escapeHtml(compactId(session.session_id))}</span></td>
+          <td><span class="session-title"><a href="${escapeHtml(session.url)}" target="_blank" rel="noreferrer">${escapeHtml(session.title)}</a></span><span class="session-id">${escapeHtml(compactId(session.session_id))}</span>${relationships}</td>
           <td>${formatDateTime(session.created_at)}</td>
           <td>${formatDateTime(session.updated_at)}</td>
           <td>${statusBadge(session.status)}<br>${detail}</td>
           <td>${escapeHtml(session.origin || '—')}</td>
-          <td>${escapeHtml(session.category || '—')}${session.subcategory ? `<br><span class="muted">${escapeHtml(session.subcategory)}</span>` : ''}</td>
+          <td>${escapeHtml(session.category || '—')}${distinctSubcategory ? `<br><span class="muted">${escapeHtml(session.subcategory)}</span>` : ''}</td>
           <td>${escapeHtml(session.devin_mode || '—')}</td>
           <td>${escapeHtml(session.user_label || '—')}</td>
           <td class="numeric">${formatNumber(session.total_messages)}<br><span class="muted">${formatNumber(session.num_user_messages)} you / ${formatNumber(session.num_devin_messages)} Devin</span></td>
