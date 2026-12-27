@@ -1,0 +1,6 @@
+# Quirks and gotchas
+
+- This workspace is dollar-billed, but public v3 session-insights responses contain `acus_consumed: 0` even for substantial sessions. Zero ACUs must not be displayed as zero cost.
+- The public v3 API does not expose per-session dollar spend for this workspace. Enterprise consumption endpoints return 403 for this account.
+- Service users cannot currently be resolved through the non-Enterprise public member API. The dashboard displays service-user identifiers or API-provided bot names.
+- Session-insights data is eventually consistent. Use **Refresh data** for a newer snapshot.

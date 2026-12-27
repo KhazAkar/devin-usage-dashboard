@@ -1,0 +1,4 @@
+node_modules/
+lode/tmp/
+data/
+.DS_Store

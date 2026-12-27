@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Devin Usage Dashboard</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Workspace analytics</p>
+        <h1>Devin Usage Dashboard</h1>
+      </div>
+      <div class="topbar-actions">
+        <span id="last-refresh" class="muted"></span>
+        <button id="refresh-button" class="button secondary" type="button">Refresh data</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="notice" class="notice hidden" aria-live="polite"></section>
+
+      <section class="filters card" aria-label="Filters">
+        <div class="filter-grid">
+          <label>
+            Search
+            <input id="filter-q" type="search" placeholder="Title, ID, tag, user..." />
+          </label>
+          <label>
+            Range
+            <select id="filter-range">
+              <option value="7">Last 7 days</option>
+              <option value="30" selected>Last 30 days</option>
+              <option value="90">Last 90 days</option>
+              <option value="all">All time</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+          <label class="custom-date hidden" id="start-wrap">
+            Start
+            <input id="filter-start" type="date" />
+          </label>
+          <label class="custom-date hidden" id="end-wrap">
+            End
+            <input id="filter-end" type="date" />
+          </label>
+          <label>
+            Status
+            <select id="filter-status"><option value="">All</option></select>
+          </label>
+          <label>
+            Origin
+            <select id="filter-origin"><option value="">All</option></select>
+          </label>
+          <label>
+            Category
+            <select id="filter-category"><option value="">All</option></select>
+          </label>
+          <label>
+            Mode
+            <select id="filter-mode"><option value="">All</option></select>
+          </label>
+          <label>
+            User
+            <select id="filter-user"><option value="">All</option></select>
+          </label>
+          <label>
+            Tag
+            <select id="filter-tag"><option value="">All</option></select>
+          </label>
+          <label class="checkbox-label">
+            <input id="filter-has-pr" type="checkbox" />
+            Has pull request
+          </label>
+        </div>
+        <div class="filter-actions">
+          <button id="reset-filters" class="button secondary" type="button">Reset</button>
+          <a id="export-link" class="button primary" href="/api/export.csv">Export CSV</a>
+        </div>
+      </section>
+
+      <section class="metrics" aria-label="Totals">
+        <article class="metric card"><span>Sessions</span><strong id="metric-sessions">0</strong></article>
+        <article class="metric card"><span>Total messages</span><strong id="metric-messages">0</strong></article>
+        <article class="metric card"><span>Your messages</span><strong id="metric-user-messages">0</strong></article>
+        <article class="metric card"><span>Pull requests</span><strong id="metric-prs">0</strong></article>
+        <article class="metric card"><span>Merged PRs</span><strong id="metric-merged-prs">0</strong></article>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card chart-card">
+          <div class="card-heading">
+            <h2>Daily activity</h2>
+            <span class="muted">sessions and messages</span>
+          </div>
+          <div id="daily-chart" class="chart"></div>
+        </article>
+        <article class="card">
+          <div class="card-heading">
+            <h2>Breakdowns</h2>
+            <span class="muted">filtered sessions</span>
+          </div>
+          <div id="breakdowns" class="breakdowns"></div>
+        </article>
+      </section>
+
+      <section class="card table-card">
+        <div class="card-heading">
+          <h2>Sessions</h2>
+          <span id="table-count" class="muted"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th data-sort="title">Session</th>
+                <th data-sort="created_at">Created</th>
+                <th data-sort="updated_at">Updated</th>
+                <th data-sort="status">Status</th>
+                <th data-sort="origin">Origin</th>
+                <th data-sort="category">Category</th>
+                <th data-sort="devin_mode">Mode</th>
+                <th data-sort="user_label">User</th>
+                <th data-sort="total_messages" class="numeric">Messages</th>
+                <th data-sort="pr_count" class="numeric">PRs</th>
+                <th>Tags</th>
+              </tr>
+            </thead>
+            <tbody id="session-rows"></tbody>
+          </table>
+        </div>
+        <div class="pagination">
+          <button id="previous-page" class="button secondary" type="button">Previous</button>
+          <span id="page-label" class="muted"></span>
+          <button id="next-page" class="button secondary" type="button">Next</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Devin Usage Dashboard</span>
+      <a href="https://app.devin.ai/sessions/54aa242b3b2940bd984dec317c4f4502" target="_blank" rel="noreferrer">Request changes</a>
+    </footer>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
