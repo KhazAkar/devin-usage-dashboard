@@ -7,12 +7,14 @@ Necessary: Node.js 24+, npm, git. No npm runtime dependencies are required. Opti
 ## First setup
 
 ```sh
-npm install
+npm ci
 ```
 
-No package installation is currently required beyond the lockfile metadata, but the command keeps the standard workflow intact.
+No package installation is currently required beyond lockfile metadata; `npm ci` verifies the reproducible operator path.
 
 ## Running
+
+Operator-facing setup and Devin App deployment instructions live in `README.md`.
 
 ```sh
 DEVIN_API_KEY=... DEVIN_ORG_ID=org-... PORT=3000 npm start

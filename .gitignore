@@ -1,4 +1,6 @@
 node_modules/
 lode/tmp/
 data/
+.env
+.env.*
 .DS_Store

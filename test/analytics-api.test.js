@@ -27,15 +27,15 @@ function tokenRow(sessionId, tokens, overrides = {}) {
 }
 
 test('hyphenated analytics session IDs match unprefixed Devin IDs', () => {
-  assert.equal(normalizeAnalyticsSessionId('54aa242b-3b29-40bd-984d-ec317c4f4502'), '54aa242b3b2940bd984dec317c4f4502');
-  assert.equal(normalizeAnalyticsSessionId('devin-54aa242b3b2940bd984dec317c4f4502'), '54aa242b3b2940bd984dec317c4f4502');
+  assert.equal(normalizeAnalyticsSessionId('01234567-89ab-cdef-0123-456789abcdef'), '0123456789abcdef0123456789abcdef');
+  assert.equal(normalizeAnalyticsSessionId('devin-0123456789abcdef0123456789abcdef'), '0123456789abcdef0123456789abcdef');
 });
 
 test('token usage rows are summed across chunks and unmatched sessions remain null', () => {
-  const id = '54aa242b-3b29-40bd-984d-ec317c4f4502';
+  const id = '01234567-89ab-cdef-0123-456789abcdef';
   const merged = mergeTokenUsage(
     [
-      { session_id: '54aa242b3b2940bd984dec317c4f4502' },
+      { session_id: '0123456789abcdef0123456789abcdef' },
       { session_id: 'ffffffffffffffffffffffffffffffff' },
     ],
     [
@@ -124,8 +124,8 @@ test('analytics client requests session consumption without exposing the key in 
 });
 
 test('Devin refresh merges analytics token usage onto sessions', async () => {
-  const bareId = '54aa242b3b2940bd984dec317c4f4502';
-  const analyticsId = '54aa242b-3b29-40bd-984d-ec317c4f4502';
+  const bareId = '0123456789abcdef0123456789abcdef';
+  const analyticsId = '01234567-89ab-cdef-0123-456789abcdef';
   const devin = createDevinClient({
     apiKey: 'devin-key',
     orgId: 'org-test',
