@@ -22,6 +22,8 @@ const elements = {
   metricUserMessages: document.querySelector('#metric-user-messages'),
   metricPrs: document.querySelector('#metric-prs'),
   metricMergedPrs: document.querySelector('#metric-merged-prs'),
+  metricTokens: document.querySelector('#metric-tokens'),
+  metricTokenCoverage: document.querySelector('#metric-token-coverage'),
   dailyChart: document.querySelector('#daily-chart'),
   breakdowns: document.querySelector('#breakdowns'),
   rows: document.querySelector('#session-rows'),
@@ -100,6 +102,11 @@ function formatNumber(value) {
   return new Intl.NumberFormat().format(value || 0);
 }
 
+function formatCompactNumber(value) {
+  if (value === null || value === undefined) return '—';
+  return new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 }).format(value);
+}
+
 function formatDateTime(unixSeconds) {
   if (!unixSeconds) return '—';
   return new Intl.DateTimeFormat(undefined, {
@@ -146,6 +153,10 @@ function renderMetrics(aggregate) {
   elements.metricUserMessages.textContent = formatNumber(totals.user_messages);
   elements.metricPrs.textContent = formatNumber(totals.prs);
   elements.metricMergedPrs.textContent = formatNumber(totals.merged_prs);
+  const tokenCoverage = totals.sessions_with_token_usage || 0;
+  elements.metricTokens.textContent = tokenCoverage ? formatCompactNumber(totals.total_tokens) : '—';
+  elements.metricTokens.title = tokenCoverage ? `${formatNumber(totals.total_tokens)} total tokens` : '';
+  elements.metricTokenCoverage.textContent = tokenCoverage ? `${tokenCoverage}/${totals.sessions} sessions` : '';
 }
 
 function renderDailyChart(daily) {
@@ -252,9 +263,21 @@ function relationshipLine(session) {
   return parts.length ? `<span class="session-relations">${parts.join(' · ')}</span>` : '';
 }
 
+function renderTokenUsage(session) {
+  const usage = session.token_usage;
+  if (!usage) return '<span class="muted">—</span>';
+  const title = [
+    `${formatNumber(usage.input_tokens)} uncached input tokens`,
+    `${formatNumber(usage.cache_read_tokens)} cache-read tokens`,
+    `${formatNumber(usage.cache_write_tokens)} cache-write tokens`,
+    `${formatNumber(usage.output_tokens)} output tokens`,
+  ].join('\n');
+  return `<span title="${escapeHtml(title)}">${formatCompactNumber(usage.total_tokens)}</span><br><span class="muted">${formatCompactNumber(usage.total_input_tokens)} in / ${formatCompactNumber(usage.output_tokens)} out</span>`;
+}
+
 function renderRows(sessions) {
   if (!sessions.length) {
-    elements.rows.innerHTML = '<tr><td colspan="11" class="empty-state">No sessions match these filters.</td></tr>';
+    elements.rows.innerHTML = '<tr><td colspan="12" class="empty-state">No sessions match these filters.</td></tr>';
     return;
   }
   elements.rows.innerHTML = sessions
@@ -274,6 +297,7 @@ function renderRows(sessions) {
           <td>${escapeHtml(session.devin_mode || '—')}</td>
           <td>${escapeHtml(session.user_label || '—')}</td>
           <td class="numeric">${formatNumber(session.total_messages)}<br><span class="muted">${formatNumber(session.num_user_messages)} you / ${formatNumber(session.num_devin_messages)} Devin</span></td>
+          <td class="numeric">${renderTokenUsage(session)}</td>
           <td class="numeric">${formatNumber(session.pr_count)}<br>${renderPrs(session)}</td>
           <td><div class="tag-list">${tags || '<span class="muted">—</span>'}</div></td>
         </tr>`;
@@ -315,10 +339,14 @@ async function loadDashboard() {
     elements.lastRefresh.textContent = fetchedAt ? `Updated ${fetchedAt.toLocaleString()}` : '';
     const warnings = [...(body.meta?.warnings || [])];
     if (body.meta?.cache_error) warnings.push(body.meta.cache_error);
-    setNotice([body.aggregate?.cost?.label, ...warnings]);
+    const tokenStatus = body.meta?.token_usage?.status;
+    if ((tokenStatus === 'not_configured' || tokenStatus === 'no_token_rows' || tokenStatus === 'no_matched_sessions') && body.meta?.token_usage?.message) {
+      warnings.push(body.meta.token_usage.message);
+    }
+    setNotice([body.aggregate?.cost?.label, ...new Set(warnings)]);
   } catch (error) {
     setNotice([error.message]);
-    elements.rows.innerHTML = '<tr><td colspan="11" class="empty-state">Usage data could not be loaded.</td></tr>';
+    elements.rows.innerHTML = '<tr><td colspan="12" class="empty-state">Usage data could not be loaded.</td></tr>';
   } finally {
     state.loading = false;
   }

@@ -5,6 +5,7 @@ const fs = require('node:fs/promises');
 const os = require('node:os');
 const path = require('node:path');
 const { createDevinClient } = require('./lib/devin-api');
+const { createAnalyticsClient } = require('./lib/analytics-api');
 const {
   aggregateSessions,
   filterOptions,
@@ -94,6 +95,7 @@ function createApp({
   cacheFile = process.env.DEVIN_CACHE_FILE || defaultCacheFile,
   apiKey = process.env.DEVIN_API_KEY || '',
   orgId = process.env.DEVIN_ORG_ID || '',
+  analyticsApiKey = process.env.DEVIN_ANALYTICS_API_KEY || '',
   fetchImpl = globalThis.fetch,
   autoRefresh = false,
 } = {}) {
@@ -103,6 +105,7 @@ function createApp({
 
   const configured = Boolean(apiKey && orgId);
   const client = configured ? createDevinClient({ apiKey, orgId, fetchImpl }) : null;
+  const analyticsClient = analyticsApiKey ? createAnalyticsClient({ apiKey: analyticsApiKey, fetchImpl }) : null;
 
   async function loadCache() {
     if (cachedData) return cachedData;
@@ -119,7 +122,7 @@ function createApp({
   async function refreshData() {
     if (!configured) throw new Error('DEVIN_API_KEY and DEVIN_ORG_ID are required');
     if (!refreshPromise) {
-      refreshPromise = client.refreshUsageData()
+      refreshPromise = client.refreshUsageData({ analyticsClient })
         .then(async (data) => {
           await writeJsonFileAtomic(cacheFile, data);
           cachedData = data;
